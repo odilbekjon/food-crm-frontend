@@ -6,6 +6,7 @@ import { EmptyState } from '@/components/common/states'
 import { buttonVariants } from '@/components/ui/button'
 import { useT } from '@/i18n/I18nProvider'
 import { canView, type ModuleId } from '@/lib/permissions'
+import { isRemote } from '@/services/config'
 
 /** Demo ruxsat tekshiruvi. Haqiqiy tekshiruv backend'da bo'ladi (UI'da yashirish xavfsizlik emas). */
 export function RequireAccess({ module, children }: { module: ModuleId; children: ReactNode }) {
@@ -16,7 +17,7 @@ export function RequireAccess({ module, children }: { module: ModuleId; children
     <EmptyState
       icon={<ShieldAlert className="size-5" aria-hidden />}
       title={t('access.deniedTitle')}
-      description={t('access.deniedDesc', { module: t(`nav.${module}`), role: t(`role.${role}`) })}
+      description={t(isRemote ? 'access.deniedDescLive' : 'access.deniedDesc', { module: t(`nav.${module}`), role: t(`role.${role}`) })}
       action={
         <Link to="/" className={buttonVariants({ variant: 'outline' })}>
           {t('access.home')}

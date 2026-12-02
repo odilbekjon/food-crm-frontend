@@ -202,7 +202,7 @@ export default function NewSalePage() {
   })
 
   if (!canEdit(role, 'sales')) {
-    return <EmptyState title="Savdo qilish huquqi yo‘q" description="Bu rol faqat savdolarni ko‘rishi mumkin (demo)." className="py-24" />
+    return <EmptyState title="Savdo qilish huquqi yo‘q" description={isRemote ? 'Bu rol faqat savdolarni ko‘rishi mumkin.' : 'Bu rol faqat savdolarni ko‘rishi mumkin (demo).'} className="py-24" />
   }
 
   const customer = customerId ? db.customers.find((item) => item.id === customerId) : null
@@ -264,14 +264,14 @@ export default function NewSalePage() {
             {lines.length === 0 ? (
               <EmptyState title="Savat bo‘sh" description="Mahsulot nomi yoki shtrix-kodini kiriting." icon={<ShoppingCart className="size-5" />} />
             ) : (
-              <ul className="divide-y">
+              <ul className="@container divide-y">
                 {lines.map((line) => {
                   const product = productMap.get(line.productId)
                   if (!product) return null
                   const error = submitted || (line.quantity ?? 0) > available(product.id) ? lineError(line) : undefined
                   const unit = db.settings.units.find((item) => item.id === product.unit)
                   return (
-                    <li key={line.productId} className="grid gap-2 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_auto_auto_auto] sm:items-center">
+                    <li key={line.productId} className="grid gap-2 px-4 py-3 @2xl:grid-cols-[minmax(0,1fr)_auto_auto_auto] @2xl:items-center">
                       <div className="min-w-0">
                         <p className="truncate text-sm font-medium">{product.name}</p>
                         <p className="text-xs text-muted-foreground">
@@ -305,7 +305,7 @@ export default function NewSalePage() {
                           aria-label={`${product.name} narxi`}
                         />
                       </div>
-                      <div className="flex items-center justify-between gap-2 sm:justify-end">
+                      <div className="flex items-center justify-between gap-2 @2xl:justify-end">
                         <span className="w-28 text-right text-sm font-semibold tabular-nums">{formatMoney(roundMoney((line.quantity ?? 0) * (line.unitPrice ?? 0)))}</span>
                         <Button type="button" size="icon-sm" variant="ghost" onClick={() => setLines((prev) => prev.filter((item) => item.productId !== line.productId))} aria-label={`${product.name}ni olib tashlash`}>
                           <Trash2 />

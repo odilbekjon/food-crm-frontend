@@ -331,7 +331,7 @@ export default function SettingsPage() {
   const [categoriesOpen, setCategoriesOpen] = useState(false)
   return (
     <div className="space-y-4">
-      <PageHeader title="Sozlamalar" description={editable ? 'Do‘kon, kategoriyalar, birliklar, to‘lov turlari va rollar' : 'Sozlamalarni faqat ko‘rish mumkin (demo rol)'} />
+      <PageHeader title="Sozlamalar" description={editable ? 'Do‘kon, kategoriyalar, birliklar, to‘lov turlari va rollar' : isRemote ? 'Sozlamalarni faqat ko‘rish mumkin' : 'Sozlamalarni faqat ko‘rish mumkin (demo rol)'} />
       <Tabs defaultValue="store">
         <div className="overflow-x-auto pb-1">
           <TabsList>

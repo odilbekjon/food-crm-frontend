@@ -91,6 +91,7 @@ export const en: Messages = {
 
   'access.deniedTitle': 'You don’t have access to this page',
   'access.deniedDesc': 'The “{module}” section is closed to the “{role}” role (demo). You can switch the role from the profile menu.',
+  'access.deniedDescLive': 'The “{module}” section is closed to the “{role}” role. Contact the store owner if you need access.',
   'access.home': 'Back to home',
   'notFound.title': 'Page not found',
   'notFound.desc': 'The address is wrong or the page was removed.',
@@ -142,6 +143,7 @@ export const en: Messages = {
 
   'dash.title': 'Dashboard',
   'dash.subtitle': 'As of {date} · all figures are calculated from demo data',
+  'dash.subtitleLive': 'As of {date}',
   'dash.guide.open': 'How figures are calculated',
   'dash.section.today': 'Today',
   'dash.section.period': 'Selected period',

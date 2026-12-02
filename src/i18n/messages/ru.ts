@@ -91,6 +91,7 @@ export const ru: Messages = {
 
   'access.deniedTitle': 'Нет доступа к этой странице',
   'access.deniedDesc': 'Раздел «{module}» закрыт для роли «{role}» (демо). Роль можно сменить в меню профиля.',
+  'access.deniedDescLive': 'Раздел «{module}» закрыт для роли «{role}». Если нужен доступ, обратитесь к владельцу магазина.',
   'access.home': 'На главную',
   'notFound.title': 'Страница не найдена',
   'notFound.desc': 'Неверный адрес или страница удалена.',
@@ -142,6 +143,7 @@ export const ru: Messages = {
 
   'dash.title': 'Дашборд',
   'dash.subtitle': 'По состоянию на {date} · все показатели считаются по демо-данным',
+  'dash.subtitleLive': 'По состоянию на {date}',
   'dash.guide.open': 'Как считаются показатели',
   'dash.section.today': 'Сегодня',
   'dash.section.period': 'Выбранный период',

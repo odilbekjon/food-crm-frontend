@@ -92,6 +92,7 @@ export const uz = {
 
   'access.deniedTitle': 'Bu sahifaga kirish huquqi yo‘q',
   'access.deniedDesc': '“{module}” bo‘limi “{role}” roli uchun yopiq (demo). Rolni profil menyusidan almashtirishingiz mumkin.',
+  'access.deniedDescLive': '“{module}” bo‘limi “{role}” roli uchun yopiq. Kirish kerak bo‘lsa, do‘kon egasiga murojaat qiling.',
   'access.home': 'Bosh sahifaga qaytish',
   'notFound.title': 'Sahifa topilmadi',
   'notFound.desc': 'Manzil noto‘g‘ri yoki sahifa o‘chirilgan.',
@@ -146,6 +147,7 @@ export const uz = {
   /* ---- Dashboard ---- */
   'dash.title': 'Dashboard',
   'dash.subtitle': '{date} holatiga ko‘ra · barcha ko‘rsatkichlar demo ma’lumotlardan hisoblanadi',
+  'dash.subtitleLive': '{date} holatiga ko‘ra',
   'dash.guide.open': 'Ko‘rsatkichlar izohi',
   'dash.section.today': 'Bugun',
   'dash.section.period': 'Tanlangan davr',

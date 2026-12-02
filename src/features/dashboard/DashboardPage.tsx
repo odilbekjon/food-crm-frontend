@@ -22,6 +22,7 @@ import { PageHeader } from '@/components/common/PageHeader'
 import { StatCard } from '@/components/common/StatCard'
 import { useT } from '@/i18n/I18nProvider'
 import { cn } from '@/lib/utils'
+import { isRemote } from '@/services/config'
 import {
   buildAlerts,
   computeSummary,
@@ -148,7 +149,7 @@ export default function DashboardPage() {
     <div className="space-y-5">
       <PageHeader
         title={t('dash.title')}
-        description={t('dash.subtitle', { date: formatDate(now) })}
+        description={t(isRemote ? 'dash.subtitleLive' : 'dash.subtitle', { date: formatDate(now) })}
         actions={
           <>
             <MetricsGuide />
