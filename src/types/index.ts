@@ -302,7 +302,7 @@ export interface Employee {
   salary: number
   status: 'active' | 'inactive'
   /** Tizimga kirish huquqi (faqat server rejimida, xodimlarni ko'ra oladigan rollarga) */
-  account?: { email: string } | null
+  account?: { email: string | null; phone: string } | null
 }
 
 export type PayrollStatus = 'draft' | 'approved' | 'paid'

@@ -102,7 +102,7 @@ export function Topbar({ onOpenMenu }: TopbarProps) {
               <DropdownMenuGroup>
                 <DropdownMenuLabel>
                   <span className="block truncate text-sm font-medium text-foreground">{user?.name}</span>
-                  <span className="block truncate text-xs font-normal text-muted-foreground">{user?.email}</span>
+                  <span className="block truncate text-xs font-normal text-muted-foreground">{user?.email ?? user?.phone}</span>
                 </DropdownMenuLabel>
                 <DropdownMenuItem onClick={() => navigate('/profile')}>
                   <UserRound /> {t('topbar.myProfile')}

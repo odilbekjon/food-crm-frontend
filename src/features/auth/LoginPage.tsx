@@ -14,6 +14,8 @@ import { useT } from '@/i18n/I18nProvider'
 import { AuthError, DEMO_ACCOUNT, authApi } from '@/services/auth'
 import { isRemote } from '@/services/config'
 import { ApiError } from '@/services/http'
+import { canView } from '@/lib/permissions'
+import { findNavItem, ROLE_HOME_PATH } from '@/app/navigation'
 import { AuthLayout } from './AuthLayout'
 import { loginSchema, type LoginValues } from './schemas'
 
@@ -29,24 +31,32 @@ export default function LoginPage() {
     handleSubmit,
     setValue,
     formState: { errors, isSubmitting },
-  } = useForm<LoginValues>({ resolver: zodResolver(schema), defaultValues: { email: '', password: '' } })
+  } = useForm<LoginValues>({ resolver: zodResolver(schema), defaultValues: { identifier: '', password: '' } })
 
   const from = (location.state as { from?: string } | null)?.from ?? '/'
 
   const signIn = async (values: LoginValues) => {
     setSubmitError('')
     try {
-      const user = await authApi.login(values.email, values.password)
+      const user = await authApi.login(values.identifier, values.password)
       dispatch(signedIn(user))
       toast.success(t('auth.login.success', { name: user.name }))
-      navigate(from, { replace: true })
+      const target = from !== '/' ? findNavItem(from) : undefined
+      navigate(
+        user.mustChangePassword
+          ? '/change-password'
+          : from === '/profile' || (target && canView(user.role, target.module))
+            ? from
+            : ROLE_HOME_PATH[user.role],
+        { replace: true },
+      )
     } catch (error) {
       setSubmitError(error instanceof AuthError ? t('auth.login.failed') : error instanceof ApiError ? error.message : t('common.unknownError'))
     }
   }
 
   const fillDemo = () => {
-    setValue('email', DEMO_ACCOUNT.email)
+    setValue('identifier', DEMO_ACCOUNT.phone)
     setValue('password', DEMO_ACCOUNT.password)
     void handleSubmit(signIn)()
   }
@@ -65,8 +75,8 @@ export default function LoginPage() {
       }
     >
       <form onSubmit={handleSubmit(signIn)} noValidate className="space-y-4">
-        <Field label={t('auth.field.email')} error={errors.email?.message}>
-          {(props) => <Input {...props} {...register('email')} type="email" autoComplete="email" placeholder="name@example.com" />}
+        <Field label={t('auth.field.loginIdentifier')} error={errors.identifier?.message}>
+          {(props) => <Input {...props} {...register('identifier')} autoComplete="username" placeholder="Telefon yoki email" />}
         </Field>
         <Field label={t('auth.field.password')} error={errors.password?.message}>
           {(props) => <PasswordInput {...props} {...register('password')} autoComplete="current-password" />}
@@ -86,7 +96,7 @@ export default function LoginPage() {
               {t('auth.login.demo')}
             </Button>
             <p className="text-center text-xs text-muted-foreground">
-              {t('auth.login.demoHint', { email: DEMO_ACCOUNT.email, password: DEMO_ACCOUNT.password })}
+              {t('auth.login.demoHint', { phone: DEMO_ACCOUNT.phone, password: DEMO_ACCOUNT.password })}
             </p>
           </>
         )}

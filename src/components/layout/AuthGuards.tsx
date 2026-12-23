@@ -22,6 +22,9 @@ export function RequireAuth({ children }: { children: ReactNode }) {
     const from = `${location.pathname}${location.search}`
     return <Navigate to="/login" replace state={from === '/' ? undefined : { from }} />
   }
+  if (user.mustChangePassword && location.pathname !== '/change-password') {
+    return <Navigate to="/change-password" replace />
+  }
   return <>{children}</>
 }
 

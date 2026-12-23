@@ -169,7 +169,7 @@ export interface CrmApi {
   createEmployee(input: EmployeeInput): Promise<Employee>
   updateEmployee(id: string, input: EmployeeInput): Promise<Employee>
   /** Xodimga tizimga kirish huquqi berish / parolini yangilash / huquqni olib tashlash (faqat server rejimida) */
-  createEmployeeLogin(id: string, input: { email: string; password: string }): Promise<void>
+  createEmployeeLogin(id: string, input: { password: string }): Promise<void>
   resetEmployeePassword(id: string, password: string): Promise<void>
   revokeEmployeeLogin(id: string): Promise<void>
   generatePayroll(period: string): Promise<number>

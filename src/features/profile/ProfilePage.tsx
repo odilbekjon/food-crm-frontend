@@ -73,7 +73,7 @@ function InfoTab({ user }: { user: UserProfile }) {
         </Field>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label={t('auth.field.email')}>{(props) => <Input {...props} value={user.email} disabled readOnly />}</Field>
+        <Field label={t('auth.field.email')}>{(props) => <Input {...props} value={user.email ?? '—'} disabled readOnly />}</Field>
         <Field label={t('profile.role')}>{(props) => <Input {...props} value={t(`role.${user.role}`)} disabled readOnly />}</Field>
       </div>
       <p className="text-xs text-muted-foreground">
@@ -227,7 +227,7 @@ export default function ProfilePage() {
         </span>
         <div className="min-w-0">
           <p className="truncate text-base font-semibold">{user.name}</p>
-          <p className="truncate text-sm text-muted-foreground">{user.email}</p>
+          <p className="truncate text-sm text-muted-foreground">{user.phone}</p>
           <p className="mt-0.5 text-xs text-muted-foreground">
             {t(`role.${user.role}`)} · {user.storeName}
           </p>

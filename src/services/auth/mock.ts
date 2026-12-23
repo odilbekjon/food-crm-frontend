@@ -2,7 +2,8 @@ import { AuthError, DEMO_ACCOUNT, type AuthApi, type UserProfile } from './types
 
 /* ----------------------------- Mock amalga oshirish ----------------------------- */
 
-interface StoredAccount extends UserProfile {
+interface StoredAccount extends Omit<UserProfile, 'email'> {
+  email: string
   passwordHash: string
 }
 
@@ -20,6 +21,8 @@ async function hashPassword(email: string, password: string): Promise<string> {
   for (let i = 0; i < data.length; i += 1) hash = ((hash << 5) + hash + data.charCodeAt(i)) | 0
   return `d${hash}`
 }
+
+const normalizePhone = (phone: string) => phone.replace(/\D/g, '')
 
 function readAccounts(): StoredAccount[] {
   try {
@@ -50,9 +53,10 @@ async function ensureDemoAccount(): Promise<void> {
     id: 'user_demo',
     name: 'Demo foydalanuvchi',
     email: DEMO_ACCOUNT.email,
-    phone: '+998 90 123 45 67',
+    phone: DEMO_ACCOUNT.phone,
     storeName: 'Demo do‘kon',
     role: 'owner',
+    mustChangePassword: false,
     createdAt: new Date().toISOString(),
     passwordHash: await hashPassword(DEMO_ACCOUNT.email, DEMO_ACCOUNT.password),
   })
@@ -88,11 +92,12 @@ export const mockAuthApi: AuthApi = {
     return this.peek?.() ?? null
   },
 
-  async login(email, password) {
+  async login(identifier, password) {
     await ensureDemoAccount()
-    const normalized = email.trim().toLowerCase()
-    const account = readAccounts().find((item) => item.email === normalized)
-    if (!account || account.passwordHash !== (await hashPassword(normalized, password))) {
+    const account = identifier.includes('@')
+      ? readAccounts().find((item) => item.email === identifier.toLowerCase())
+      : readAccounts().find((item) => normalizePhone(item.phone) === normalizePhone(identifier))
+    if (!account || account.passwordHash !== (await hashPassword(account.email, password))) {
       throw new AuthError('invalid_credentials')
     }
     setSession(account.id)
@@ -104,6 +109,7 @@ export const mockAuthApi: AuthApi = {
     const email = input.email.trim().toLowerCase()
     const accounts = readAccounts()
     if (accounts.some((item) => item.email === email)) throw new AuthError('email_taken')
+    if (accounts.some((item) => normalizePhone(item.phone) === normalizePhone(input.phone))) throw new AuthError('phone_taken')
     const account: StoredAccount = {
       id: `user_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
       name: input.name.trim(),
@@ -111,6 +117,7 @@ export const mockAuthApi: AuthApi = {
       phone: input.phone.trim(),
       storeName: input.storeName.trim(),
       role: 'owner',
+      mustChangePassword: false,
       createdAt: new Date().toISOString(),
       passwordHash: await hashPassword(email, input.password),
     }

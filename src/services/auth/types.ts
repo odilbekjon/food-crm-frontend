@@ -7,10 +7,11 @@ import type { RoleId } from '@/types'
 export interface UserProfile {
   id: string
   name: string
-  email: string
+  email: string | null
   phone: string
   storeName: string
   role: RoleId
+  mustChangePassword: boolean
   createdAt: string
 }
 
@@ -29,7 +30,7 @@ export interface ProfileUpdate {
 }
 
 /** UI tarjima qiladigan xato kodlari. */
-export type AuthErrorCode = 'invalid_credentials' | 'email_taken' | 'wrong_password' | 'not_signed_in'
+export type AuthErrorCode = 'invalid_credentials' | 'email_taken' | 'phone_taken' | 'wrong_password' | 'not_signed_in'
 
 export class AuthError extends Error {
   readonly code: AuthErrorCode
@@ -44,12 +45,12 @@ export interface AuthApi {
   peek?(): UserProfile | null
   /** Sahifa ochilganda mavjud sessiyani tiklaydi (server rejimida — `GET /auth/me`). */
   restore(): Promise<UserProfile | null>
-  login(email: string, password: string): Promise<UserProfile>
+  login(identifier: string, password: string): Promise<UserProfile>
   signup(input: SignupInput): Promise<UserProfile>
   logout(): Promise<void>
   updateProfile(update: ProfileUpdate): Promise<UserProfile>
   changePassword(current: string, next: string): Promise<void>
 }
 
-export const DEMO_ACCOUNT = { email: 'demo@foodcrm.uz', password: 'Demo1234' } as const
+export const DEMO_ACCOUNT = { email: 'demo@foodcrm.uz', phone: '+998 90 123 45 67', password: 'Demo1234' } as const
 

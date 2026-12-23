@@ -42,7 +42,13 @@ export default function SignupPage() {
       navigate('/', { replace: true })
     } catch (error) {
       setSubmitError(
-        error instanceof AuthError && error.code === 'email_taken' ? t('auth.signup.exists') : error instanceof ApiError ? error.message : t('common.unknownError'),
+        error instanceof AuthError && error.code === 'email_taken'
+          ? t('auth.signup.exists')
+          : error instanceof AuthError && error.code === 'phone_taken'
+            ? t('auth.signup.phoneTaken')
+            : error instanceof ApiError
+              ? error.message
+              : t('common.unknownError'),
       )
     }
   })

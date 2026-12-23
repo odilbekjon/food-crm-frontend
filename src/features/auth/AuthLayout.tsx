@@ -10,7 +10,7 @@ interface AuthLayoutProps {
   title: string
   subtitle: string
   children: ReactNode
-  footer: ReactNode
+  footer?: ReactNode
 }
 
 export function AuthLayout({ title, subtitle, children, footer }: AuthLayoutProps) {
@@ -68,7 +68,7 @@ export function AuthLayout({ title, subtitle, children, footer }: AuthLayoutProp
               <p className="text-sm text-muted-foreground">{subtitle}</p>
             </div>
             {children}
-            <p className="text-center text-sm text-muted-foreground">{footer}</p>
+            {footer && <p className="text-center text-sm text-muted-foreground">{footer}</p>}
             {!isRemote && <p className="rounded-lg border bg-muted/40 p-3 text-xs text-muted-foreground">{t('auth.demoNote')}</p>}
           </div>
         </main>

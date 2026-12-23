@@ -24,7 +24,10 @@ export const newPasswordSchema = (t: TFn) =>
 
 export const loginSchema = (t: TFn) =>
   z.object({
-    email: emailSchema(t),
+    identifier: z.string().trim().refine(
+      (value) => EMAIL_PATTERN.test(value) || (/^\+?[\d\s()-]+$/.test(value) && value.replace(/\D/g, '').length >= 9 && value.replace(/\D/g, '').length <= 12),
+      { message: t('auth.err.identifier') },
+    ),
     password: z.string().min(1, t('auth.err.passwordRequired')),
   })
 export type LoginValues = z.infer<ReturnType<typeof loginSchema>>

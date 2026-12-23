@@ -8,8 +8,7 @@ import { useT } from '@/i18n/I18nProvider'
 import { RequireAccess } from '@/components/layout/RequireAccess'
 import type { ModuleId } from '@/lib/permissions'
 import { useRole } from './hooks'
-import { NAV_ITEMS } from './navigation'
-import { canView } from '@/lib/permissions'
+import { ROLE_HOME_PATH } from './navigation'
 
 const DashboardPage = lazy(() => import('@/features/dashboard/DashboardPage'))
 const SalesPage = lazy(() => import('@/features/sales/SalesPage'))
@@ -30,6 +29,7 @@ const SettingsPage = lazy(() => import('@/features/settings/SettingsPage'))
 const ProfilePage = lazy(() => import('@/features/profile/ProfilePage'))
 const LoginPage = lazy(() => import('@/features/auth/LoginPage'))
 const SignupPage = lazy(() => import('@/features/auth/SignupPage'))
+const RequiredPasswordChangePage = lazy(() => import('@/features/auth/RequiredPasswordChangePage'))
 
 function guard(module: ModuleId, element: ReactNode) {
   return <RequireAccess module={module}>{element}</RequireAccess>
@@ -38,8 +38,7 @@ function guard(module: ModuleId, element: ReactNode) {
 /** Bosh sahifa: rolga ruxsat etilgan birinchi bo'limga yo'naltiradi. */
 function HomeRedirect() {
   const role = useRole()
-  const first = NAV_ITEMS.find((item) => canView(role, item.module))
-  return <Navigate to={first?.path ?? '/dashboard'} replace />
+  return <Navigate to={ROLE_HOME_PATH[role]} replace />
 }
 
 function NotFound() {
@@ -70,6 +69,16 @@ function authPage(element: ReactNode) {
 export const router = createBrowserRouter([
   { path: '/login', element: authPage(<LoginPage />) },
   { path: '/signup', element: authPage(<SignupPage />) },
+  {
+    path: '/change-password',
+    element: (
+      <RequireAuth>
+        <Suspense fallback={<div className="min-h-screen bg-background" />}>
+          <RequiredPasswordChangePage />
+        </Suspense>
+      </RequireAuth>
+    ),
+  },
   {
     path: '/',
     element: (

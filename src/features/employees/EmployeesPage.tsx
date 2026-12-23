@@ -132,7 +132,7 @@ export default function EmployeesPage() {
             hideOnMobile: true,
             cell: (row) =>
               row.account ? (
-                <span className="text-xs">{row.account.email}</span>
+                <span className="text-xs">{row.account.phone || row.phone}</span>
               ) : (
                 <span className="text-xs text-muted-foreground">Login yo‘q</span>
               ),

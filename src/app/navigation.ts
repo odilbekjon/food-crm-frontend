@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import type { MessageKey } from '@/i18n/core'
 import type { ModuleId } from '@/lib/permissions'
+import type { RoleId } from '@/types'
 
 export interface NavItem {
   module: ModuleId
@@ -72,6 +73,14 @@ export const NAV_GROUPS: NavGroup[] = [
 ]
 
 export const NAV_ITEMS: NavItem[] = NAV_GROUPS.flatMap((group) => group.items)
+
+export const ROLE_HOME_PATH: Record<RoleId, string> = {
+  owner: '/dashboard',
+  manager: '/dashboard',
+  cashier: '/sales',
+  storekeeper: '/inventory',
+  accountant: '/dashboard',
+}
 
 export function findNavItem(pathname: string): NavItem | undefined {
   return NAV_ITEMS.find((item) => pathname === item.path || pathname.startsWith(`${item.path}/`))
