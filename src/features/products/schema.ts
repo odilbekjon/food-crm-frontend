@@ -16,6 +16,8 @@ export const productSchema = z.object({
   costPrice: money('Xarid narxi'),
   salePrice: money('Sotuv narxi'),
   minStock: z.number({ error: 'Minimal zaxirani kiriting' }).min(0, 'Minimal zaxira manfiy bo‘lmasligi kerak'),
+  quantity: z.number().min(0, 'Miqdor manfiy bo‘lmasligi kerak').optional(),
+  warehouseQuantity: z.number().min(0, 'Miqdor manfiy bo‘lmasligi kerak').optional(),
   shelfLifeDays: z.number().int('Butun son kiriting').min(1, 'Kamida 1 kun').optional(),
 })
 

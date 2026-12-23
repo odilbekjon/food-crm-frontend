@@ -8,7 +8,7 @@ import { payDebt } from '../src/services/mock/domain/debts'
 import { cancelTransfer, createTransfer, receiveTransfer, sendTransfer } from '../src/services/mock/domain/inventory'
 import { cancelSale, createSale } from '../src/services/mock/domain/sales'
 import { buildCustomerStats, debtRemaining, payrollPaid } from '../src/utils/finance'
-import { sellableStockOf, stockOf } from '../src/utils/stock'
+import { productStockState, sellableStockOf, stockOf } from '../src/utils/stock'
 import { toISODate } from '../src/utils/date'
 
 let failed = 0
@@ -28,6 +28,10 @@ function throwsMessage(fn: () => void): string | null {
 const now = new Date()
 const today = toISODate(now)
 const db = buildSeedDatabase(now)
+const warehouseOnlyLevels = { warehouse: 12, store: 0, total: 12, expired: 0, sellable: 12 }
+const storeStockLevels = { ...warehouseOnlyLevels, store: 8, total: 20 }
+check('omborda qoldiq bo‘lsa ham, do‘kon bo‘shida mahsulot tugagan', productStockState(warehouseOnlyLevels, 5) === 'out')
+check('mahsulot holati do‘kon qoldig‘iga qarab baholanadi', productStockState(storeStockLevels, 5) === 'ok')
 const cashier = db.employees.find((e) => e.role === 'cashier' && e.status === 'active')!
 const customer = db.customers[0]
 // Do'konda yetarli qoldig'i bor mahsulot

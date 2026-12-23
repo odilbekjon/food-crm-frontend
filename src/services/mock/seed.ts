@@ -173,6 +173,8 @@ export function buildSeedDatabase(today: Date = new Date()): Database {
       salePrice: seed.price,
       minStock,
       shelfLifeDays: seed.shelfLife,
+      quantity: 0,
+      warehouseQuantity: 0,
     })
     return { seed, id: product.id }
   })

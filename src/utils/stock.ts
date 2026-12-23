@@ -74,6 +74,10 @@ export function stockState(total: number, minStock: number): StockState {
   return 'ok'
 }
 
+export function productStockState(levels: StockLevels, minStock: number): StockState {
+  return stockState(levels.store, minStock)
+}
+
 export interface LowStockRow {
   product: Product
   levels: StockLevels

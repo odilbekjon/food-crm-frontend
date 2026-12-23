@@ -45,7 +45,22 @@ export const mockApi: CrmApi = {
   loadAll: () => readAll(),
   resetDemo: () => resetDatabase(),
 
-  createProduct: (input) => transaction((db, now) => createProduct(db, now, input)),
+  createProduct: (input) =>
+    transaction((db, now) => {
+      const product = createProduct(db, now, input)
+      for (const [locationId, quantity] of [
+        ['store', input.quantity],
+        ['warehouse', input.warehouseQuantity],
+      ] as const) {
+        if (quantity <= 0) continue
+        createStockReceipt(db, now, {
+          locationId,
+          items: [{ productId: product.id, quantity, expiryDate: null }],
+          note: 'Mahsulot yaratishdagi boshlang‘ich qoldiq',
+        })
+      }
+      return product
+    }),
   updateProduct: (id, input) => transaction((db) => updateProduct(db, id, input)),
   setProductStatus: (id, status) => transaction((db) => setProductStatus(db, id, status)),
   createCategory: (name) => transaction((db) => createCategory(db, name)),

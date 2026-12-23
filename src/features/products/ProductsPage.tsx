@@ -14,7 +14,7 @@ import { canEdit } from '@/lib/permissions'
 import type { Product } from '@/types'
 import { formatMoney } from '@/utils/format'
 import { ENTITY_STATUS, STOCK_STATE } from '@/utils/labels'
-import { EMPTY_LEVELS, buildStockIndex, stockState } from '@/utils/stock'
+import { EMPTY_LEVELS, buildStockIndex, productStockState } from '@/utils/stock'
 import { CategoriesDialog } from './CategoriesDialog'
 import { ProductFormSheet } from './ProductFormSheet'
 
@@ -45,7 +45,7 @@ export default function ProductsPage() {
       if (q && !(product.name.toLowerCase().includes(q) || product.sku.toLowerCase().includes(q) || product.barcode.includes(q))) return false
       if (stock !== 'all') {
         const levels = stockIndex.get(product.id) ?? EMPTY_LEVELS
-        if (stockState(levels.sellable, product.minStock) !== stock) return false
+        if (productStockState(levels, product.minStock) !== stock) return false
       }
       return true
     })
@@ -82,7 +82,7 @@ export default function ProductsPage() {
       cell: (row) => {
         if (row.status === 'archived') return <StatusBadge status={ENTITY_STATUS.archived} />
         const levels = stockIndex.get(row.id) ?? EMPTY_LEVELS
-        return <StatusBadge status={STOCK_STATE[stockState(levels.sellable, row.minStock)]} />
+        return <StatusBadge status={STOCK_STATE[productStockState(levels, row.minStock)]} />
       },
     },
     {

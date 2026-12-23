@@ -21,6 +21,10 @@ import type {
 /* ----------------------------- Kirish (input) turlari ----------------------------- */
 
 export type ProductInput = Omit<Product, 'id' | 'createdAt' | 'status'>
+export type CreateProductInput = ProductInput & {
+  quantity: number
+  warehouseQuantity: number
+}
 
 export interface TransferInput {
   from: LocationId
@@ -119,7 +123,7 @@ export interface CrmApi {
   resetDemo(): Promise<void>
 
   // Mahsulotlar
-  createProduct(input: ProductInput): Promise<Product>
+  createProduct(input: CreateProductInput): Promise<Product>
   updateProduct(id: string, input: ProductInput): Promise<Product>
   setProductStatus(id: string, status: Product['status']): Promise<void>
   createCategory(name: string): Promise<void>

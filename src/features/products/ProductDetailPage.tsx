@@ -15,7 +15,7 @@ import type { StockBatch, StockMovement } from '@/types'
 import { diffInDays, formatDate, formatDateTime, rangeForPreset } from '@/utils/date'
 import { formatMoney, formatQty } from '@/utils/format'
 import { ENTITY_STATUS, MOVEMENT_TYPE, STOCK_STATE } from '@/utils/labels'
-import { EMPTY_LEVELS, LOCATION_LABELS, buildStockIndex, expiryLabel, expiryWarningDays, stockState } from '@/utils/stock'
+import { EMPTY_LEVELS, LOCATION_LABELS, buildStockIndex, expiryLabel, expiryWarningDays, productStockState } from '@/utils/stock'
 import { productSales } from '@/utils/analytics'
 import { ProductFormSheet } from './ProductFormSheet'
 
@@ -55,7 +55,7 @@ export default function ProductDetailPage() {
   }
 
   const category = db.categories.find((item) => item.id === product.categoryId)?.name ?? '—'
-  const state = stockState(levels.sellable, product.minStock)
+  const state = productStockState(levels, product.minStock)
   const margin = product.salePrice > 0 ? Math.round(((product.salePrice - product.costPrice) / product.salePrice) * 100) : 0
 
   const batchColumns: Column<StockBatch>[] = [

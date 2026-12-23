@@ -1,5 +1,5 @@
 import type { Database, Product } from '@/types'
-import type { ProductInput } from '@/services/api/types'
+import type { CreateProductInput, ProductInput } from '@/services/api/types'
 import { assert, nextId } from './core'
 
 function validateProduct(db: Database, input: ProductInput, selfId?: string): void {
@@ -21,13 +21,14 @@ function validateProduct(db: Database, input: ProductInput, selfId?: string): vo
   }
 }
 
-export function createProduct(db: Database, now: Date, input: ProductInput): Product {
-  validateProduct(db, input)
+export function createProduct(db: Database, now: Date, input: CreateProductInput): Product {
+  const { quantity: _quantity, warehouseQuantity: _warehouseQuantity, ...productInput } = input
+  validateProduct(db, productInput)
   const product: Product = {
-    ...input,
-    name: input.name.trim(),
-    sku: input.sku.trim(),
-    barcode: input.barcode.trim(),
+    ...productInput,
+    name: productInput.name.trim(),
+    sku: productInput.sku.trim(),
+    barcode: productInput.barcode.trim(),
     id: nextId(db, 'prod'),
     status: 'active',
     createdAt: now.toISOString(),

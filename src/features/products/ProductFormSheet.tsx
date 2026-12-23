@@ -63,9 +63,13 @@ export function ProductFormSheet({ open, onOpenChange, product }: ProductFormShe
 
   const onSubmit = handleSubmit(async (values) => {
     setSubmitting(true)
-    const input = { ...values, shelfLifeDays: values.shelfLifeDays ?? null }
+    const { quantity = 0, warehouseQuantity = 0, ...productValues } = values
+    const input = { ...productValues, shelfLifeDays: productValues.shelfLifeDays ?? null }
     const result = await run(
-      (api) => (product ? api.updateProduct(product.id, input) : api.createProduct(input)),
+      (api) =>
+        product
+          ? api.updateProduct(product.id, input)
+          : api.createProduct({ ...input, quantity, warehouseQuantity }),
       product ? 'Mahsulot yangilandi' : 'Mahsulot qo‘shildi',
     )
     setSubmitting(false)
@@ -160,6 +164,32 @@ export function ProductFormSheet({ open, onOpenChange, product }: ProductFormShe
           )}
         </Field>
       </div>
+      {!product && (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Savdo do‘koni miqdori" error={errors.quantity?.message} hint="Bo‘sh qoldirilsa 0 yuboriladi">
+            {(props) => (
+              <Controller
+                control={control}
+                name="quantity"
+                render={({ field }) => (
+                  <MoneyInput {...props} value={field.value} onChange={field.onChange} decimals={unit?.allowDecimal ? 3 : 0} suffix={unitId} />
+                )}
+              />
+            )}
+          </Field>
+          <Field label="Asosiy sklad miqdori" error={errors.warehouseQuantity?.message} hint="Bo‘sh qoldirilsa 0 yuboriladi">
+            {(props) => (
+              <Controller
+                control={control}
+                name="warehouseQuantity"
+                render={({ field }) => (
+                  <MoneyInput {...props} value={field.value} onChange={field.onChange} decimals={unit?.allowDecimal ? 3 : 0} suffix={unitId} />
+                )}
+              />
+            )}
+          </Field>
+        </div>
+      )}
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Minimal zaxira" required error={errors.minStock?.message} hint="Shundan kamaysa ogohlantirish chiqadi">
           {(props) => (
