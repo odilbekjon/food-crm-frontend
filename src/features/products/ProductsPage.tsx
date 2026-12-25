@@ -1,4 +1,4 @@
-import { Archive, ArchiveRestore, Eye, FolderCog, Pencil, Plus } from 'lucide-react'
+import { Archive, ArchiveRestore, Eye, FolderCog, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useDb, useRole, useRun } from '@/app/hooks'
@@ -33,6 +33,8 @@ export default function ProductsPage() {
   const [editing, setEditing] = useState<Product | null>(null)
   const [categoriesOpen, setCategoriesOpen] = useState(false)
   const [archiving, setArchiving] = useState<Product | null>(null)
+  const [deleting, setDeleting] = useState<Product | null>(null)
+  const [deleteError, setDeleteError] = useState('')
 
   const stockIndex = useMemo(() => buildStockIndex(db.batches), [db.batches])
   const categoryName = useMemo(() => new Map(db.categories.map((item) => [item.id, item.name])), [db.categories])
@@ -98,6 +100,7 @@ export default function ProductsPage() {
             row.status === 'active'
               ? { label: 'Arxivlash', icon: Archive, hidden: !editable, destructive: true, separatorBefore: true, onClick: () => setArchiving(row) }
               : { label: 'Faollashtirish', icon: ArchiveRestore, hidden: !editable, separatorBefore: true, onClick: () => void run((api) => api.setProductStatus(row.id, 'active'), 'Mahsulot faollashtirildi') },
+            { label: 'O‘chirish', icon: Trash2, hidden: !editable, destructive: true, separatorBefore: row.status === 'active', onClick: () => { setDeleteError(''); setDeleting(row) } },
           ]}
         />
       ),
@@ -175,6 +178,35 @@ export default function ProductsPage() {
           return result.ok
         }}
       />
+      <ConfirmDialog
+        open={deleting !== null}
+        onOpenChange={(next) => {
+          if (!next) {
+            setDeleting(null)
+            setDeleteError('')
+          }
+        }}
+        title="Mahsulotni o‘chirish"
+        description={`“${deleting?.name ?? ''}” butunlay o‘chiriladi. Davom etasizmi?`}
+        confirmLabel="O‘chirish"
+        destructive
+        onConfirm={async () => {
+          if (!deleting) return false
+          const result = await run((api) => api.deleteProduct(deleting.id), 'Mahsulot o‘chirildi')
+          if (!result.ok) {
+            setDeleteError(`${result.error}${result.error.toLowerCase().includes('arxiv') ? '' : ' Mahsulotni arxivlash tavsiya qilinadi.'}`)
+            return false
+          }
+          setDeleteError('')
+          return true
+        }}
+      >
+        {deleteError && (
+          <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
+            {deleteError}
+          </div>
+        )}
+      </ConfirmDialog>
     </div>
   )
 }

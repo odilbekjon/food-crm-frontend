@@ -1,5 +1,5 @@
 import type { CrmApi } from '@/services/api/types'
-import { createCategory, createProduct, deleteCategory, renameCategory, setProductStatus, updateProduct } from './domain/catalog'
+import { createCategory, createProduct, deleteCategory, deleteProduct, renameCategory, setProductStatus, updateProduct } from './domain/catalog'
 import { payCustomerDebts, payDebt } from './domain/debts'
 import {
   cancelTransfer,
@@ -63,6 +63,7 @@ export const mockApi: CrmApi = {
     }),
   updateProduct: (id, input) => transaction((db) => updateProduct(db, id, input)),
   setProductStatus: (id, status) => transaction((db) => setProductStatus(db, id, status)),
+  deleteProduct: (id) => transaction((db) => deleteProduct(db, id)),
   createCategory: (name) => transaction((db) => createCategory(db, name)),
   renameCategory: (id, name) => transaction((db) => renameCategory(db, id, name)),
   deleteCategory: (id) => transaction((db) => deleteCategory(db, id)),

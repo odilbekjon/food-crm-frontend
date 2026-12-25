@@ -126,6 +126,7 @@ export interface CrmApi {
   createProduct(input: CreateProductInput): Promise<Product>
   updateProduct(id: string, input: ProductInput): Promise<Product>
   setProductStatus(id: string, status: Product['status']): Promise<void>
+  deleteProduct(id: string): Promise<void>
   createCategory(name: string): Promise<void>
   renameCategory(id: string, name: string): Promise<void>
   deleteCategory(id: string): Promise<void>

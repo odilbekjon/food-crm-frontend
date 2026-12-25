@@ -30,7 +30,7 @@ export function useRole() {
   return useAppSelector((state) => state.session.role)
 }
 
-export type RunResult<T> = { ok: true; value: T } | { ok: false }
+export type RunResult<T> = { ok: true; value: T } | { ok: false; error: string }
 
 export function errorMessage(error: unknown): string {
   if (error instanceof Error && error.message) return error.message
@@ -51,8 +51,9 @@ export function useRun() {
         if (successMessage) toast.success(successMessage)
         return { ok: true, value }
       } catch (error) {
-        toast.error(errorMessage(error))
-        return { ok: false }
+        const message = errorMessage(error)
+        toast.error(message)
+        return { ok: false, error: message }
       }
     },
     [dispatch],

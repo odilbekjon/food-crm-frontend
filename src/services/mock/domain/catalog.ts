@@ -56,6 +56,26 @@ export function setProductStatus(db: Database, id: string, status: Product['stat
   product.status = status
 }
 
+export function deleteProduct(db: Database, id: string): void {
+  const product = db.products.find((item) => item.id === id)
+  assert(product, 'Mahsulot topilmadi')
+
+  const hasSales = db.sales.some((sale) => sale.items.some((item) => item.productId === id))
+  const hasPurchases = db.purchases.some((purchase) => purchase.items.some((item) => item.productId === id))
+  const hasWarehouseHistory =
+    db.batches.some((batch) => batch.productId === id) ||
+    db.movements.some((movement) => movement.productId === id) ||
+    db.transfers.some((transfer) => transfer.items.some((item) => item.productId === id)) ||
+    db.stockDocs.some((doc) => doc.items.some((item) => item.productId === id))
+
+  assert(
+    !hasSales && !hasPurchases && !hasWarehouseHistory,
+    'Mahsulotning savdo, xarid yoki ombor tarixi bor. Mahsulotni o‘chirib bo‘lmaydi; arxivlash tavsiya qilinadi.',
+  )
+
+  db.products = db.products.filter((item) => item.id !== id)
+}
+
 export function createCategory(db: Database, name: string): void {
   const trimmed = name.trim()
   assert(trimmed.length >= 2, 'Kategoriya nomi kamida 2 ta belgidan iborat bo‘lishi kerak')

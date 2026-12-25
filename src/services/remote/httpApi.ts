@@ -13,6 +13,7 @@ export const httpApi: CrmApi = {
   createProduct: async (input) => (await request<{ product: Product }>('POST', '/products', input)).product,
   updateProduct: async (id, input) => (await request<{ product: Product }>('PUT', `/products/${id}`, input)).product,
   setProductStatus: async (id, status) => void (await request('PATCH', `/products/${id}/status`, { status })),
+  deleteProduct: async (id) => void (await request('DELETE', `/products/${id}`)),
   createCategory: async (name) => void (await request('POST', '/categories', { name })),
   renameCategory: async (id, name) => void (await request('PATCH', `/categories/${id}`, { name })),
   deleteCategory: async (id) => void (await request('DELETE', `/categories/${id}`)),

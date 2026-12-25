@@ -1,6 +1,6 @@
-import { Banknote, History } from 'lucide-react'
+import { Banknote, Eye, History } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useDb, useLookups, useNow, useRole } from '@/app/hooks'
 import { SearchInput, SimpleSelect } from '@/components/common/form'
 import { PageHeader } from '@/components/common/PageHeader'
@@ -10,10 +10,10 @@ import { StatusBadge } from '@/components/common/StatusBadge'
 import { DataTable, type Column } from '@/components/data-table/DataTable'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { canEdit } from '@/lib/permissions'
-import type { Debt } from '@/types'
+import type { Debt, Purchase } from '@/types'
 import { receivableSummary } from '@/utils/analytics'
 import { diffInDays, formatDate, formatDateTime, isInRange, rangeForPreset } from '@/utils/date'
-import { debtRemaining, debtStatus } from '@/utils/finance'
+import { debtRemaining, debtStatus, purchaseRemaining } from '@/utils/finance'
 import { formatMoney, formatNumber } from '@/utils/format'
 import { DEBT_STATUS, PAYMENT_METHOD } from '@/utils/labels'
 import { PayDebtDialog, type PayTarget } from './PayDebtDialog'
@@ -25,6 +25,7 @@ export default function DebtsPage() {
   const now = useNow()
   const role = useRole()
   const lookups = useLookups()
+  const navigate = useNavigate()
   const [params] = useSearchParams()
   const editable = canEdit(role, 'debts')
 
@@ -38,6 +39,12 @@ export default function DebtsPage() {
     const range = rangeForPreset('30d', now)
     return db.payments.filter((payment) => payment.kind === 'debt_payment' && isInRange(payment.date, range)).reduce((sum, payment) => sum + payment.amount, 0)
   }, [db.payments, now])
+
+  const supplierDebtRows = useMemo(
+    () => db.purchases.filter((purchase) => purchase.status === 'confirmed' && purchaseRemaining(purchase) > 0),
+    [db.purchases],
+  )
+  const supplierDebtTotal = supplierDebtRows.reduce((sum, purchase) => sum + purchaseRemaining(purchase), 0)
 
   const rows = useMemo(() => {
     const q = search.trim().toLowerCase()
@@ -113,14 +120,48 @@ export default function DebtsPage() {
     },
   ]
 
+  const supplierColumns: Column<Purchase>[] = [
+    {
+      key: 'supplier',
+      header: 'Yetkazib beruvchi',
+      sortValue: (row) => lookups.suppliers.get(row.supplierId)?.name,
+      cell: (row) => <span className="font-medium">{lookups.suppliers.get(row.supplierId)?.name ?? '—'}</span>,
+    },
+    { key: 'number', header: 'Xarid', sortValue: (row) => row.number, cell: (row) => row.number },
+    { key: 'date', header: 'Sana', sortValue: (row) => row.date, cell: (row) => <span className="tabular-nums">{formatDate(row.date)}</span> },
+    { key: 'total', header: 'Xarid summasi', align: 'right', sortValue: (row) => row.total, cell: (row) => <span className="tabular-nums">{formatMoney(row.total)}</span> },
+    {
+      key: 'remaining',
+      header: 'Bizning qarzimiz',
+      align: 'right',
+      sortValue: (row) => purchaseRemaining(row),
+      cell: (row) => <span className="font-semibold tabular-nums text-amber-600 dark:text-amber-400">{formatMoney(purchaseRemaining(row))}</span>,
+    },
+    {
+      key: 'actions',
+      header: <span className="sr-only">Amallar</span>,
+      align: 'right',
+      cell: (row) => (
+        <RowActions
+          label={`${row.number}: amallar`}
+          actions={[
+            { label: 'Xaridni ko‘rish', icon: Eye, onClick: () => navigate(`/purchases?supplier=${row.supplierId}`) },
+            { label: 'To‘lov qilish', icon: Banknote, hidden: !editable, onClick: () => navigate(`/purchases?supplier=${row.supplierId}`) },
+          ]}
+        />
+      ),
+    },
+  ]
+
   return (
     <div className="space-y-4">
       <PageHeader title="Qarzdorlik" description="Nasiya savdolar bo‘yicha mijoz qarzlari va to‘lovlar" />
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Jami olinadigan qarz" value={formatMoney(summary.total)} hint={`${formatNumber(summary.openCount)} ta ochiq qarz`} tone="danger" />
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+        <StatCard label="Savdo qarzi — mijozlar" value={formatMoney(summary.total)} hint={`${formatNumber(summary.openCount)} ta ochiq qarz`} tone="danger" />
         <StatCard label="Muddati o‘tgan" value={formatMoney(summary.overdueTotal)} hint={`${formatNumber(summary.overdueCount)} ta qarz`} tone={summary.overdueCount ? 'danger' : 'success'} />
         <StatCard label="Qarzdorlar soni" value={formatNumber(summary.debtorCount)} tone="warning" />
         <StatCard label="So‘nggi 30 kunda undirilgan" value={formatMoney(collected)} hint="Qarz to‘lovlari" tone="success" />
+        <StatCard label="Yetkazib beruvchilarga qarz" value={formatMoney(supplierDebtTotal)} hint="Xarid bo‘yicha to‘lanmagan" tone={supplierDebtTotal ? 'warning' : 'success'} to="/purchases" />
       </div>
 
       <div className="flex flex-col gap-2 sm:flex-row">
@@ -139,16 +180,39 @@ export default function DebtsPage() {
         />
       </div>
 
-      <DataTable
-        data={rows}
-        columns={columns}
-        rowKey={(row) => row.id}
-        defaultSort={{ key: 'remaining', dir: 'desc' }}
-        onRowClick={editable ? (row) => debtRemaining(row) > 0 && openPay(row) : undefined}
-        caption="Qarzlar ro‘yxati"
-        emptyTitle="Qarz topilmadi"
-        emptyDescription="Filtrni o‘zgartirib ko‘ring."
-      />
+      <section className="space-y-3">
+        <div>
+          <h2 className="text-base font-semibold">Savdo qarzi — mijozlar</h2>
+          <p className="text-sm text-muted-foreground">Savdo summasi − naqd − karta; mijoz bo‘yicha to‘lanmagan qoldiq</p>
+        </div>
+        <DataTable
+          data={rows}
+          columns={columns}
+          rowKey={(row) => row.id}
+          defaultSort={{ key: 'remaining', dir: 'desc' }}
+          onRowClick={editable ? (row) => debtRemaining(row) > 0 && openPay(row) : undefined}
+          caption="Mijoz qarzlari ro‘yxati"
+          emptyTitle="Qarz topilmadi"
+          emptyDescription="Filtrni o‘zgartirib ko‘ring."
+        />
+      </section>
+
+      <section className="space-y-3 pt-2">
+        <div>
+          <h2 className="text-base font-semibold">Yetkazib beruvchiga qarz</h2>
+          <p className="text-sm text-muted-foreground">Do‘konning xarid qarzi — xarid summasi − shu xarid bo‘yicha to‘lovlar</p>
+        </div>
+        <DataTable
+          data={supplierDebtRows}
+          columns={supplierColumns}
+          rowKey={(row) => row.id}
+          defaultSort={{ key: 'remaining', dir: 'desc' }}
+          onRowClick={(row) => navigate(`/purchases?supplier=${row.supplierId}`)}
+          caption="Yetkazib beruvchilarga qarzlar"
+          emptyTitle="Yetkazib beruvchiga qarz yo‘q"
+          emptyDescription="Barcha tasdiqlangan xaridlar to‘langan."
+        />
+      </section>
 
       <PayDebtDialog target={pay} onClose={() => setPay(null)} />
 
